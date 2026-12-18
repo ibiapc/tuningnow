@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#09090b" />
-  <meta name="description" content="Afinador acústico RTA offline para bateria por frequência (Hz), com modos Livre e Preset, gerenciamento de kits e filtros dinâmicos por tambor." />
+  <meta name="description" content="Afinador acústico RTA offline para bateria por frequência (Hz), com leitura cromática ou alvo fixo e filtros dinâmicos." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1170,52 +1170,6 @@
       </button>
     </header>
 
-    <!-- Mode Switch: Livre vs Preset -->
-    <nav class="mode-switch" aria-label="Modo de Operação">
-      <button class="mode-btn" data-mode="livre" id="btnModeLivre" type="button">Livre</button>
-      <button class="mode-btn active" data-mode="preset" id="btnModePreset" type="button">Preset</button>
-    </nav>
-
-    <!-- PRESET MODE PANEL: Kit & Drums Manager -->
-    <section class="card preset-panel" id="presetPanel" aria-label="Gerenciador de Kits e Tambores">
-      <!-- Kit Bar -->
-      <div class="kit-bar">
-        <select class="kit-select" id="kitSelect" aria-label="Selecionar Kit"></select>
-        <button class="icon-pill-btn primary-outline" id="btnNewKit" type="button">+ Kit</button>
-        <button class="icon-pill-btn" id="btnEditKit" type="button" title="Editar kit e tambores">Editar Kit</button>
-      </div>
-
-      <!-- Drums Strip -->
-      <div class="drums-strip" id="drumsStrip"></div>
-
-      <!-- Empty Kit Fallback -->
-      <div class="empty-kit-box hidden" id="emptyKitBox">
-        <span>Este kit ainda não possui tambores cadastrados.</span>
-        <button class="btn-primary" id="btnAddFirstDrum" type="button">+ Configurar Tambores no Kit</button>
-      </div>
-
-      <!-- Active Drum Specs & Head Selector -->
-      <div id="activeDrumControls">
-        <div class="drum-detail-row" style="margin-bottom: 8px;">
-          <span class="drum-specs-badge" id="activeDrumBadge">Tom 10" · 6 Lugs</span>
-          <div class="drum-actions">
-            <button class="mini-link-btn" id="btnQuickEditKit" type="button">Ajustar Células</button>
-          </div>
-        </div>
-
-        <div class="head-row" id="headTabs">
-          <button class="head-btn active" data-head="batter" type="button">
-            <span>Top · Batedeira</span>
-            <span class="head-hz-hint" id="batterHintHz">175.0 Hz (F3)</span>
-          </button>
-          <button class="head-btn" data-head="resonant" type="button">
-            <span>Bot · Resposta</span>
-            <span class="head-hz-hint" id="resonantHintHz">196.0 Hz (G3)</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
     <!-- HERO READOUT CARD (Centralized readout, no lug ring: Captured Hz highlighted + Target Hz smaller below) -->
     <section class="card hero-card" id="heroCard" aria-live="polite">
       <div class="status-pill" id="statusPill">Microfone Desativado</div>
@@ -1236,7 +1190,7 @@
           </button>
         </span>
         <button class="step-btn" id="btnTargetUp" type="button" title="Aumentar alvo">+</button>
-        <button class="livre-ref-toggle hidden" id="btnLivreRefMode" type="button" title="Alternar entre nota cromática automática e alvo fixo">Auto Nota</button>
+        <button class="livre-ref-toggle" id="btnLivreRefMode" type="button" title="Alternar entre nota cromática automática e alvo fixo">Auto Nota</button>
       </div>
 
       <div class="note-meta" id="noteMeta">Toque em "Ativar Mic" e golpeie a pele</div>
@@ -1301,7 +1255,7 @@
       </div>
     </section>
 
-    <div class="footer-note">TuningNow · Afinador de Bateria (Livre, Preset &amp; Kits)</div>
+    <div class="footer-note">TuningNow · Afinador de Bateria RTA</div>
   </main>
 
   <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
@@ -1375,7 +1329,7 @@
       function createDefaultState() {
         const defaultKitId = 'kit_default';
         return {
-          mode: 'preset', // 'livre' | 'preset'
+          mode: 'livre',
           livreAutoNote: true,
           livreManualTargetHz: 146.8,
           autoFilterByDrum: true,
@@ -1405,6 +1359,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.kits) && parsed.kits.length > 0) {
+              parsed.mode = 'livre';
               if (typeof parsed.autoFilterByDrum !== 'boolean') parsed.autoFilterByDrum = true;
               return parsed;
             }
@@ -1610,22 +1565,12 @@
 
       // Render Complete Interface
       function renderAllUI() {
-        btnModeLivre.classList.toggle('active', state.mode === 'livre');
-        btnModePreset.classList.toggle('active', state.mode === 'preset');
-
+        state.mode = 'livre';
         btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
         btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
 
-        if (state.mode === 'livre') {
-          presetPanel.classList.add('hidden');
-          btnLivreRefMode.classList.remove('hidden');
-          btnLivreRefMode.textContent = state.livreAutoNote ? 'Auto Nota' : 'Alvo Fixo';
-        } else {
-          presetPanel.classList.remove('hidden');
-          btnLivreRefMode.classList.add('hidden');
-          renderPresetPanel();
-          syncAutoFilterForActiveDrum();
-        }
+        btnLivreRefMode.classList.remove('hidden');
+        btnLivreRefMode.textContent = state.livreAutoNote ? 'Auto Nota' : 'Alvo Fixo';
 
         renderTargetAndMeter();
         if (lastCapturedHz !== null) {
@@ -2487,42 +2432,7 @@
         else startAudio();
       });
 
-      btnModeLivre.addEventListener('click', () => {
-        state.mode = 'livre';
-        lastCapturedHz = null;
-        saveState();
-        renderAllUI();
-      });
-
-      btnModePreset.addEventListener('click', () => {
-        state.mode = 'preset';
-        lastCapturedHz = null;
-        saveState();
-        renderAllUI();
-      });
-
-      kitSelect.addEventListener('change', () => {
-        state.activeKitId = kitSelect.value;
-        const kit = getActiveKit();
-        state.activeDrumId = kit.drums[0] ? kit.drums[0].id : null;
-        lastCapturedHz = null;
-        saveState();
-        renderAllUI();
-      });
-
-      btnNewKit.addEventListener('click', () => openKitModal(null, false));
-      btnEditKit.addEventListener('click', () => openKitModal(getActiveKit(), false));
-      btnQuickEditKit.addEventListener('click', () => openKitModal(getActiveKit(), false));
-      btnAddFirstDrum.addEventListener('click', () => openKitModal(getActiveKit(), true));
-
-      document.getElementById('headTabs').addEventListener('click', (e) => {
-        const btn = e.target.closest('.head-btn');
-        if (!btn) return;
-        state.activeHead = btn.dataset.head;
-        lastCapturedHz = null;
-        saveState();
-        renderAllUI();
-      });
+      // Single-screen mode: Livre/Preset switcher and preset panel removed
 
       btnTargetDown.addEventListener('click', () => {
         const current = getEffectiveTargetHz();
