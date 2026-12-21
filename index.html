@@ -1155,6 +1155,214 @@
       color: var(--text-muted);
       padding-top: 2px;
     }
+
+    /* v2.2 Usability & Spectral Noise Profile */
+    .btn-mic {
+      min-height: 42px;
+    }
+
+    .hero-actions-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-use-target {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-use-target:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .btn-use-target:not(:disabled):active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    .hit-history-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hit-history-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hit-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hit-chip:first-of-type {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.15;
+    }
+
+    .chip-range {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .chip-btn.active .chip-range {
+      color: var(--text-secondary);
+    }
+
+    .vu-wrap {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text-secondary);
+      transition: width 0.06s linear;
+    }
+
+    .vu-fill.over-gate {
+      background: var(--text-primary);
+    }
+
+    .vu-gate-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text-primary);
+      opacity: 0.85;
+      left: 50%;
+      pointer-events: none;
+    }
+
+    .noise-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .noise-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .noise-btn.learning {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .noise-btn.active {
+      border-color: var(--text-primary);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .noise-clear-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .noise-clear-btn:active {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .noise-status-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .version-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      vertical-align: middle;
+    }
+
+    .rta-legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -1195,6 +1403,15 @@
 
       <div class="note-meta" id="noteMeta">Toque em "Ativar Mic" e golpeie a pele</div>
 
+      <div class="hero-actions-row">
+        <button class="btn-use-target" id="btnUseAsTarget" type="button" disabled title="Define o Hz captado como Alvo Fixo">Usar como Alvo</button>
+      </div>
+
+      <div class="hit-history-row hidden" id="hitHistoryRow" aria-label="Últimos golpes">
+        <span class="hit-history-label">Últimos:</span>
+        <div id="hitHistoryChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
+      </div>
+
       <!-- Linear Deviation Meter -->
       <div class="meter-container">
         <div class="meter-track">
@@ -1224,13 +1441,12 @@
     <section class="card controls-grid">
       <div class="filter-header-row">
         <span class="section-title">Filtro Dinâmico de Frequência</span>
-        <button class="auto-filter-pill active" id="btnAutoFilter" type="button" title="Ajusta o filtro automaticamente conforme o tipo de tambor selecionado">Auto por Tambor: ON</button>
       </div>
       <div class="filter-row" id="filterRow">
-        <button class="chip-btn" data-filter="low" type="button">Graves</button>
-        <button class="chip-btn active" data-filter="standard" type="button">Padrão</button>
-        <button class="chip-btn" data-filter="high" type="button">Agudos</button>
-        <button class="chip-btn" data-filter="full" type="button">Livre</button>
+        <button class="chip-btn" data-filter="low" type="button"><span>Graves</span><span class="chip-range">35–190</span></button>
+        <button class="chip-btn active" data-filter="standard" type="button"><span>Padrão</span><span class="chip-range">55–440</span></button>
+        <button class="chip-btn" data-filter="high" type="button"><span>Agudos</span><span class="chip-range">140–850</span></button>
+        <button class="chip-btn" data-filter="full" type="button"><span>Livre</span><span class="chip-range">30–1.1k</span></button>
       </div>
 
       <div class="toggles-row">
@@ -1243,19 +1459,28 @@
           <span>Sensibilidade (Gate)</span>
           <span id="gateValueLabel">-42 dB</span>
         </div>
+        <div class="vu-wrap" aria-hidden="true">
+          <div class="vu-fill" id="vuFill"></div>
+          <div class="vu-gate-mark" id="vuGateMark"></div>
+        </div>
         <input type="range" id="gateSlider" min="-70" max="-15" step="1" value="-42" />
       </div>
+
+      <div class="noise-row">
+        <button class="noise-btn" id="btnCalibrate" type="button">Aprender Ruído (3s)</button>
+        <button class="noise-clear-btn hidden" id="btnClearNoise" type="button" title="Limpar perfil de ruído">×</button>
+      </div>
+      <div class="noise-status-meta" id="noiseStatusMeta">Ruído ambiente: não calibrado (opcional para ar-condicionado / sala)</div>
 
       <div class="mic-select-row">
         <select id="micSelect" aria-label="Selecionar microfone">
           <option value="">Microfone Padrão</option>
         </select>
-        <button class="action-btn" id="btnCalibrate" type="button">Calibrar Ruído</button>
-        <button class="action-btn" id="btnResetAll" type="button" title="Restaurar kits de fábrica">Reset</button>
+        <button class="action-btn" id="btnResetAll" type="button" title="Restaurar filtro, gate e alvo padrão">Reset Config</button>
       </div>
     </section>
 
-    <div class="footer-note">TuningNow · Afinador de Bateria RTA</div>
+    <div class="footer-note">TuningNow · Afinador de Bateria RTA <span class="version-badge">v2.2</span></div>
   </main>
 
   <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
@@ -1452,6 +1677,24 @@
       const micSelect = document.getElementById('micSelect');
       const btnCalibrate = document.getElementById('btnCalibrate');
       const btnResetAll = document.getElementById('btnResetAll');
+      const btnUseAsTarget = document.getElementById('btnUseAsTarget');
+      const hitHistoryRow = document.getElementById('hitHistoryRow');
+      const hitHistoryChips = document.getElementById('hitHistoryChips');
+      const vuFill = document.getElementById('vuFill');
+      const vuGateMark = document.getElementById('vuGateMark');
+      const btnClearNoise = document.getElementById('btnClearNoise');
+      const noiseStatusMeta = document.getElementById('noiseStatusMeta');
+
+      // v2.2 Spectral Noise Profile, Transient Detection & Hit History
+      const NOISE_LEARN_MS = 3000;
+      const NOISE_MARGIN_DB = 9.0; // Signal must stand out above room hum per FFT bin
+      const TRANSIENT_JUMP_DB = 4.2; // Minimum sudden jump for fresh strike onset
+      let noiseProfile = null; // Float32Array (dB per FFT bin)
+      let noiseLearnStartTime = 0;
+      let noiseBinSamples = null; // Array of arrays per bin in active band
+      let prevBandPeakDb = -95;
+      let lastVibratedStrikeTime = 0;
+      let hitHistory = [];
 
       // Kit Modal Elements
       const kitModal = document.getElementById('kitModal');
@@ -1525,8 +1768,10 @@
         document.querySelectorAll('#filterRow .chip-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.filter === currentFilter);
         });
-        btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
-        btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+        if (btnAutoFilter) {
+          btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
+          btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+        }
         applyFilterSettings();
       }
 
@@ -1566,8 +1811,10 @@
       // Render Complete Interface
       function renderAllUI() {
         state.mode = 'livre';
-        btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
-        btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+        if (btnAutoFilter) {
+          btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
+          btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+        }
 
         btnLivreRefMode.classList.remove('hidden');
         btnLivreRefMode.textContent = state.livreAutoNote ? 'Auto Nota' : 'Alvo Fixo';
@@ -1696,6 +1943,7 @@
       function updateReadoutUI(hz) {
         capturedFreqEl.textContent = hz.toFixed(1);
         capturedFreqEl.classList.remove('idle');
+        if (btnUseAsTarget) btnUseAsTarget.disabled = false;
 
         const noteInfo = freqToNoteInfo(hz);
         const target = getEffectiveTargetHz(hz);
@@ -1730,6 +1978,10 @@
         if (Math.abs(deltaHz) <= tolerance) {
           heroCard.classList.add('in-tune');
           statusPill.textContent = 'NO ALVO ✓';
+          if (navigator.vibrate && lastCaptureTime > 0 && lastCaptureTime !== lastVibratedStrikeTime && !state.livreAutoNote) {
+            lastVibratedStrikeTime = lastCaptureTime;
+            try { navigator.vibrate(30); } catch (_) {}
+          }
         } else if (deltaHz < 0) {
           heroCard.classList.remove('in-tune');
           statusPill.textContent = `APERTE ↑ (${Math.abs(deltaHz).toFixed(1)} Hz)`;
@@ -1744,6 +1996,7 @@
         capturedFreqEl.textContent = '---.-';
         capturedFreqEl.classList.add('idle');
         meterNeedle.classList.remove('visible');
+        if (btnUseAsTarget) btnUseAsTarget.disabled = true;
 
         if (state.mode === 'livre' && state.livreAutoNote) {
           targetFreqDisplay.textContent = '--.-';
@@ -1759,6 +2012,69 @@
           statusPill.textContent = 'Microfone Desativado';
           noteMetaEl.textContent = 'Toque em "Ativar Mic" e golpeie a pele';
         }
+      }
+
+
+      function dbToVuPercent(db) {
+        const clamped = Math.max(-75, Math.min(-10, db));
+        return ((clamped - (-75)) / 65) * 100;
+      }
+
+      function updateVuGateMark() {
+        if (vuGateMark) {
+          vuGateMark.style.left = `${dbToVuPercent(gateDb)}%`;
+        }
+      }
+
+      function recordHitHistory(hz) {
+        if (!hz || !Number.isFinite(hz)) return;
+        const rounded = Math.round(hz * 10) / 10;
+        if (hitHistory.length > 0 && Math.abs(hitHistory[0] - rounded) < 0.25) return;
+        hitHistory.unshift(rounded);
+        if (hitHistory.length > 4) hitHistory.pop();
+        renderHitHistory();
+      }
+
+      function renderHitHistory() {
+        if (!hitHistoryRow || !hitHistoryChips) return;
+        if (hitHistory.length === 0) {
+          hitHistoryRow.classList.add('hidden');
+          hitHistoryChips.innerHTML = '';
+          return;
+        }
+        hitHistoryRow.classList.remove('hidden');
+        hitHistoryChips.innerHTML = '';
+        hitHistory.forEach((val) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hit-chip';
+          btn.textContent = `${val.toFixed(1)}`;
+          btn.title = 'Tocar para usar como Alvo Fixo';
+          btn.addEventListener('click', () => {
+            state.livreAutoNote = false;
+            state.livreManualTargetHz = val;
+            saveState();
+            renderAllUI();
+          });
+          hitHistoryChips.appendChild(btn);
+        });
+      }
+
+      function resetNoiseProfileUI() {
+        noiseProfile = null;
+        isCalibrating = false;
+        noiseBinSamples = null;
+        btnCalibrate.classList.remove('learning', 'active');
+        btnCalibrate.textContent = 'Aprender Ruído (3s)';
+        if (btnClearNoise) btnClearNoise.classList.add('hidden');
+        if (noiseStatusMeta) noiseStatusMeta.textContent = 'Ruído ambiente: não calibrado (opcional para ar-condicionado / sala)';
+      }
+
+      function percentile(arr, p) {
+        if (!arr || arr.length === 0) return -95;
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const idx = Math.min(sorted.length - 1, Math.max(0, Math.floor((sorted.length - 1) * p)));
+        return sorted[idx];
       }
 
       function escapeHtml(str) {
@@ -2223,16 +2539,34 @@
 
         let peakBin = -1;
         let peakDb = -Infinity;
+        let rawMaxDb = -Infinity;
+        let bestScore = -Infinity;
+        const hasProfile = noiseProfile && noiseProfile.length === freqData.length;
 
         for (let i = minBin; i <= maxBin; i++) {
-          if (freqData[i] > peakDb) {
-            peakDb = freqData[i];
-            peakBin = i;
+          const val = freqData[i];
+          if (val > rawMaxDb) rawMaxDb = val;
+          if (val < gateDb) continue;
+
+          if (hasProfile) {
+            const floorDb = noiseProfile[i];
+            const snr = val - floorDb;
+            if (snr < NOISE_MARGIN_DB) continue;
+            if (snr > bestScore) {
+              bestScore = snr;
+              peakDb = val;
+              peakBin = i;
+            }
+          } else {
+            if (val > peakDb) {
+              peakDb = val;
+              peakBin = i;
+            }
           }
         }
 
         if (peakBin <= 0 || peakDb < gateDb) {
-          return { hz: null, peakDb };
+          return { hz: null, peakDb: rawMaxDb, rawMaxDb, hasProfile, peakSnr: 0 };
         }
 
         // Sub-harmonic check (0.5x) to prevent locking onto 2nd overtone
@@ -2262,7 +2596,7 @@
         }
 
         const exactHz = (peakBin + delta) * binWidth;
-        return { hz: exactHz, peakDb };
+        return { hz: exactHz, peakDb, rawMaxDb, hasProfile, peakSnr: hasProfile ? bestScore : (peakDb - gateDb) };
       }
 
       function renderLoop() {
@@ -2275,30 +2609,78 @@
         analyser.getFloatFrequencyData(freqData);
 
         const now = performance.now();
-        const { hz, peakDb } = detectFundamentalHz(freqData, audioCtx.sampleRate, analyser.fftSize);
+        const detected = detectFundamentalHz(freqData, audioCtx.sampleRate, analyser.fftSize);
+        const { hz, peakDb, rawMaxDb, hasProfile } = detected;
 
-        if (isCalibrating) {
-          calibrationSamples.push(peakDb);
-          if (calibrationSamples.length >= 45) {
-            const valid = calibrationSamples.filter(v => Number.isFinite(v));
-            if (valid.length > 0) {
-              const maxNoise = Math.max(...valid);
-              gateDb = Math.max(-68, Math.min(-18, Math.round(maxNoise + 6)));
-              gateSlider.value = gateDb;
-              gateValueLabel.textContent = `${gateDb} dB`;
-            }
-            isCalibrating = false;
-            calibrationSamples = [];
-            btnCalibrate.textContent = 'Calibrar Ruído';
-          }
+        // Live VU meter bar near Gate slider
+        if (vuFill && Number.isFinite(rawMaxDb)) {
+          vuFill.style.width = `${dbToVuPercent(rawMaxDb)}%`;
+          vuFill.classList.toggle('over-gate', rawMaxDb >= gateDb);
         }
 
+        // Spectral Noise Profile Learning (3 seconds, robust 75th percentile per bin)
+        if (isCalibrating) {
+          const elapsed = now - noiseLearnStartTime;
+          const remainingSec = Math.max(1, Math.ceil((NOISE_LEARN_MS - elapsed) / 1000));
+          btnCalibrate.textContent = `Escutando ambiente (${remainingSec}s)...`;
+
+          const binLen = freqData.length;
+          if (!noiseBinSamples || noiseBinSamples.length !== binLen) {
+            noiseBinSamples = Array.from({ length: binLen }, () => []);
+          }
+          // Sample up to 1200Hz bins (more than enough for drum tuning RTA)
+          const maxLearnBin = Math.min(binLen - 1, Math.ceil(1300 / (audioCtx.sampleRate / analyser.fftSize)));
+          for (let i = 0; i <= maxLearnBin; i++) {
+            const v = freqData[i];
+            if (Number.isFinite(v)) noiseBinSamples[i].push(v);
+          }
+
+          if (elapsed >= NOISE_LEARN_MS) {
+            const profile = new Float32Array(binLen);
+            profile.fill(-95);
+            const floorMedians = [];
+            for (let i = 0; i <= maxLearnBin; i++) {
+              if (noiseBinSamples[i].length > 0) {
+                const p75 = percentile(noiseBinSamples[i], 0.75);
+                profile[i] = p75;
+                if (i >= 3) floorMedians.push(p75);
+              }
+            }
+            noiseProfile = profile;
+            if (floorMedians.length > 0) {
+              const roomFloor = percentile(floorMedians, 0.85);
+              gateDb = Math.max(-68, Math.min(-22, Math.round(roomFloor + 6)));
+              gateSlider.value = gateDb;
+              gateValueLabel.textContent = `${gateDb} dB`;
+              updateVuGateMark();
+              if (noiseStatusMeta) {
+                noiseStatusMeta.textContent = `Ruído ativo · base ~${Math.round(roomFloor)} dB (+${NOISE_MARGIN_DB} dB por faixa)`;
+              }
+            }
+            isCalibrating = false;
+            noiseBinSamples = null;
+            btnCalibrate.classList.remove('learning');
+            btnCalibrate.classList.add('active');
+            btnCalibrate.textContent = 'Ruído Ativo ✓ (Recalibrar)';
+            if (btnClearNoise) btnClearNoise.classList.remove('hidden');
+          }
+          drawRTA(freqData, audioCtx.sampleRate, analyser.fftSize, null);
+          rafId = requestAnimationFrame(renderLoop);
+          return;
+        }
+
+        // Transient onset check (helps reject slow voices/AC swells when noise profile is active)
+        const jumpDb = (Number.isFinite(rawMaxDb) ? rawMaxDb : -95) - prevBandPeakDb;
+        const isTransient = jumpDb >= TRANSIENT_JUMP_DB;
+        prevBandPeakDb = Number.isFinite(rawMaxDb) ? rawMaxDb : -95;
+
         if (hz !== null) {
-          const isNewStrike = (now - lastCaptureTime > 380) || !holdMode;
+          const isNewStrike = ((now - lastCaptureTime > 380) || !holdMode) && (!hasProfile || isTransient || lastCapturedHz === null);
           if (isNewStrike || lastCapturedHz === null) {
             lastCapturedHz = hz;
             lastCaptureTime = now;
             updateReadoutUI(hz);
+            recordHitHistory(hz);
           }
           rtaPeakInfo.textContent = `Pico: ${hz.toFixed(1)} Hz (${Math.round(peakDb)} dB)`;
         } else {
@@ -2411,6 +2793,32 @@
         canvasCtx.lineWidth = 1.4;
         canvasCtx.stroke();
 
+        // Learned spectral noise floor line (dashed)
+        if (noiseProfile && noiseProfile.length === freqData.length) {
+          canvasCtx.save();
+          canvasCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const ratio = i / steps;
+            const freq = 30 * Math.pow(1100 / 30, ratio);
+            const bin = Math.min(noiseProfile.length - 1, Math.max(0, Math.round(freq / binWidth)));
+            const db = noiseProfile[bin] + NOISE_MARGIN_DB;
+            const norm = Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb)));
+            const x = ratio * width;
+            const y = height - norm * (height - 14);
+            if (i === 0) canvasCtx.moveTo(x, y);
+            else canvasCtx.lineTo(x, y);
+          }
+          canvasCtx.strokeStyle = 'rgba(161, 161, 170, 0.72)';
+          canvasCtx.lineWidth = 1.2;
+          canvasCtx.setLineDash([3, 3]);
+          canvasCtx.stroke();
+          canvasCtx.setLineDash([]);
+          canvasCtx.fillStyle = 'rgba(161, 161, 170, 0.8)';
+          canvasCtx.font = '600 9px -apple-system, sans-serif';
+          canvasCtx.fillText('LIMITE RUÍDO', width - 74, height - 6);
+          canvasCtx.restore();
+        }
+
         drawTargetMarker(width, height);
 
         if (activeHz) {
@@ -2465,15 +2873,17 @@
         renderAllUI();
       });
 
-      btnAutoFilter.addEventListener('click', () => {
-        state.autoFilterByDrum = !state.autoFilterByDrum;
-        saveState();
-        if (state.autoFilterByDrum) {
-          syncAutoFilterForActiveDrum();
-        } else {
-          setFilterProfile(currentFilter, false);
-        }
-      });
+      if (btnAutoFilter) {
+        btnAutoFilter.addEventListener('click', () => {
+          state.autoFilterByDrum = !state.autoFilterByDrum;
+          saveState();
+          if (state.autoFilterByDrum) {
+            syncAutoFilterForActiveDrum();
+          } else {
+            setFilterProfile(currentFilter, false);
+          }
+        });
+      }
 
       document.getElementById('filterRow').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip-btn');
@@ -2495,6 +2905,7 @@
       gateSlider.addEventListener('input', (e) => {
         gateDb = parseInt(e.target.value, 10);
         gateValueLabel.textContent = `${gateDb} dB`;
+        updateVuGateMark();
       });
 
       micSelect.addEventListener('change', () => {
@@ -2504,19 +2915,50 @@
         }
       });
 
+      if (btnUseAsTarget) {
+        btnUseAsTarget.addEventListener('click', () => {
+          if (lastCapturedHz === null || !Number.isFinite(lastCapturedHz)) return;
+          state.livreAutoNote = false;
+          state.livreManualTargetHz = Math.max(25, Math.min(999, Math.round(lastCapturedHz * 10) / 10));
+          saveState();
+          renderAllUI();
+        });
+      }
+
       btnCalibrate.addEventListener('click', () => {
         if (!isListening) {
-          alert('Ative o microfone primeiro para calibrar o ruído ambiente.');
+          alert('Ative o microfone primeiro para aprender o ruído do ambiente.');
           return;
         }
         isCalibrating = true;
-        calibrationSamples = [];
-        btnCalibrate.textContent = 'Calibrando...';
+        noiseLearnStartTime = performance.now();
+        noiseBinSamples = null;
+        btnCalibrate.classList.remove('active');
+        btnCalibrate.classList.add('learning');
+        btnCalibrate.textContent = 'Escutando ambiente (3s)...';
+        if (noiseStatusMeta) {
+          noiseStatusMeta.textContent = 'Mantenha a bateria em silêncio por 3 segundos...';
+        }
       });
 
+      if (btnClearNoise) {
+        btnClearNoise.addEventListener('click', () => {
+          resetNoiseProfileUI();
+        });
+      }
+
       btnResetAll.addEventListener('click', () => {
-        if (!confirm('Restaurar o Kit Padrão original?')) return;
-        state = createDefaultState();
+        if (!confirm('Restaurar filtro, gate, ruído aprendido e alvo fixo padrão? (Seus kits salvos não serão apagados.)')) return;
+        state.livreAutoNote = true;
+        state.livreManualTargetHz = 146.8;
+        gateDb = -42;
+        gateSlider.value = gateDb;
+        gateValueLabel.textContent = `${gateDb} dB`;
+        updateVuGateMark();
+        setFilterProfile('standard', false);
+        hitHistory = [];
+        renderHitHistory();
+        resetNoiseProfileUI();
         lastCapturedHz = null;
         saveState();
         renderAllUI();
@@ -2542,6 +2984,8 @@
       }
 
       // Initial Boot
+      updateVuGateMark();
+      renderHitHistory();
       renderAllUI();
       refreshMicrophones();
     })();
