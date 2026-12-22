@@ -1426,17 +1426,6 @@
       </div>
     </section>
 
-    <!-- Real-Time Spectrum Analyzer -->
-    <section class="card">
-      <div class="rta-header">
-        <span class="section-title">Espectro RTA</span>
-        <span class="rta-peak-info" id="rtaPeakInfo">Pico: -- Hz</span>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="rtaCanvas"></canvas>
-      </div>
-    </section>
-
     <!-- Dynamic Filters & Audio Hardware -->
     <section class="card controls-grid">
       <div class="filter-header-row">
@@ -1480,7 +1469,7 @@
       </div>
     </section>
 
-    <div class="footer-note">TuningNow · Afinador de Bateria RTA <span class="version-badge">v2.2</span></div>
+    <div class="footer-note">TuningNow · Afinador de Bateria <span class="version-badge">v2.3</span></div>
   </main>
 
   <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
@@ -1665,9 +1654,7 @@
       const meterCenterLabel = document.getElementById('meterCenterLabel');
       const meterMaxLabel = document.getElementById('meterMaxLabel');
 
-      const rtaCanvas = document.getElementById('rtaCanvas');
-      const rtaPeakInfo = document.getElementById('rtaPeakInfo');
-      const canvasCtx = rtaCanvas.getContext('2d');
+      // RTA Spectrum removed in v2.3
 
       const btnAutoFilter = document.getElementById('btnAutoFilter');
       const btnFineMode = document.getElementById('btnFineMode');
@@ -1825,7 +1812,6 @@
         } else {
           resetReadoutIdle();
         }
-        if (!isListening) drawEmptyRTA();
       }
 
       function renderPresetPanel() {
@@ -2482,7 +2468,6 @@
           btnMic.classList.add('listening');
           btnMicText.textContent = 'Pausar Mic';
           statusDot.classList.add('active');
-          resizeCanvas();
           resetReadoutIdle();
           requestWakeLock();
           renderLoop();
@@ -2512,7 +2497,6 @@
         statusDot.classList.remove('active');
         releaseWakeLock();
         resetReadoutIdle();
-        drawEmptyRTA();
       }
 
       function applyFilterSettings() {
@@ -2664,7 +2648,6 @@
             btnCalibrate.textContent = 'Ruído Ativo ✓ (Recalibrar)';
             if (btnClearNoise) btnClearNoise.classList.remove('hidden');
           }
-          drawRTA(freqData, audioCtx.sampleRate, analyser.fftSize, null);
           rafId = requestAnimationFrame(renderLoop);
           return;
         }
@@ -2682,9 +2665,7 @@
             updateReadoutUI(hz);
             recordHitHistory(hz);
           }
-          rtaPeakInfo.textContent = `Pico: ${hz.toFixed(1)} Hz (${Math.round(peakDb)} dB)`;
         } else {
-          rtaPeakInfo.textContent = 'Pico: -- Hz';
           if (lastCapturedHz !== null) {
             const holdDuration = holdMode ? 4500 : 450;
             if (now - lastCaptureTime > holdDuration) {
@@ -2694,143 +2675,9 @@
           }
         }
 
-        drawRTA(freqData, audioCtx.sampleRate, analyser.fftSize, hz || lastCapturedHz);
         rafId = requestAnimationFrame(renderLoop);
       }
 
-      // ============================================================
-      // RTA SPECTRUM VISUALIZER
-      // ============================================================
-      function resizeCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = rtaCanvas.getBoundingClientRect();
-        rtaCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        rtaCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function freqToLogX(freq, width, minF = 30, maxF = 1100) {
-        const clamped = Math.max(minF, Math.min(maxF, freq));
-        const ratio = Math.log(clamped / minF) / Math.log(maxF / minF);
-        return ratio * width;
-      }
-
-      function drawTargetMarker(width, height) {
-        const target = getEffectiveTargetHz(lastCapturedHz);
-        if (!target) return;
-        const x = freqToLogX(target, width);
-
-        canvasCtx.save();
-        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        canvasCtx.lineWidth = 1.2;
-        canvasCtx.setLineDash([4, 4]);
-        canvasCtx.beginPath();
-        canvasCtx.moveTo(x, 0);
-        canvasCtx.lineTo(x, height);
-        canvasCtx.stroke();
-
-        canvasCtx.fillStyle = '#a1a1aa';
-        canvasCtx.font = '600 10px -apple-system, sans-serif';
-        const label = `ALVO ${target.toFixed(0)}Hz`;
-        const labelX = Math.min(width - 62, Math.max(4, x + 4));
-        canvasCtx.fillText(label, labelX, 13);
-        canvasCtx.restore();
-      }
-
-      function drawEmptyRTA() {
-        resizeCanvas();
-        const width = rtaCanvas.getBoundingClientRect().width;
-        const height = rtaCanvas.getBoundingClientRect().height;
-        canvasCtx.clearRect(0, 0, width, height);
-        drawTargetMarker(width, height);
-      }
-
-      function drawRTA(freqData, sampleRate, fftSize, activeHz) {
-        const width = rtaCanvas.getBoundingClientRect().width;
-        const height = rtaCanvas.getBoundingClientRect().height;
-        canvasCtx.clearRect(0, 0, width, height);
-
-        const gridFreqs = [50, 100, 150, 200, 300, 500, 800];
-        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        canvasCtx.lineWidth = 1;
-        gridFreqs.forEach(f => {
-          const gx = freqToLogX(f, width);
-          canvasCtx.beginPath();
-          canvasCtx.moveTo(gx, 0);
-          canvasCtx.lineTo(gx, height);
-          canvasCtx.stroke();
-        });
-
-        const binWidth = sampleRate / fftSize;
-        const minDb = -95;
-        const maxDb = -10;
-
-        canvasCtx.beginPath();
-        canvasCtx.moveTo(0, height);
-
-        const steps = 160;
-        for (let i = 0; i <= steps; i++) {
-          const ratio = i / steps;
-          const freq = 30 * Math.pow(1100 / 30, ratio);
-          const bin = Math.min(freqData.length - 1, Math.max(0, Math.round(freq / binWidth)));
-          const db = freqData[bin];
-          const norm = Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb)));
-          const x = ratio * width;
-          const y = height - norm * (height - 14);
-          canvasCtx.lineTo(x, y);
-        }
-
-        canvasCtx.lineTo(width, height);
-        canvasCtx.closePath();
-
-        const grad = canvasCtx.createLinearGradient(0, 0, 0, height);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
-        canvasCtx.fillStyle = grad;
-        canvasCtx.fill();
-
-        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        canvasCtx.lineWidth = 1.4;
-        canvasCtx.stroke();
-
-        // Learned spectral noise floor line (dashed)
-        if (noiseProfile && noiseProfile.length === freqData.length) {
-          canvasCtx.save();
-          canvasCtx.beginPath();
-          for (let i = 0; i <= steps; i++) {
-            const ratio = i / steps;
-            const freq = 30 * Math.pow(1100 / 30, ratio);
-            const bin = Math.min(noiseProfile.length - 1, Math.max(0, Math.round(freq / binWidth)));
-            const db = noiseProfile[bin] + NOISE_MARGIN_DB;
-            const norm = Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb)));
-            const x = ratio * width;
-            const y = height - norm * (height - 14);
-            if (i === 0) canvasCtx.moveTo(x, y);
-            else canvasCtx.lineTo(x, y);
-          }
-          canvasCtx.strokeStyle = 'rgba(161, 161, 170, 0.72)';
-          canvasCtx.lineWidth = 1.2;
-          canvasCtx.setLineDash([3, 3]);
-          canvasCtx.stroke();
-          canvasCtx.setLineDash([]);
-          canvasCtx.fillStyle = 'rgba(161, 161, 170, 0.8)';
-          canvasCtx.font = '600 9px -apple-system, sans-serif';
-          canvasCtx.fillText('LIMITE RUÍDO', width - 74, height - 6);
-          canvasCtx.restore();
-        }
-
-        drawTargetMarker(width, height);
-
-        if (activeHz) {
-          const px = freqToLogX(activeHz, width);
-          canvasCtx.strokeStyle = '#ffffff';
-          canvasCtx.lineWidth = 1.8;
-          canvasCtx.beginPath();
-          canvasCtx.moveTo(px, 0);
-          canvasCtx.lineTo(px, height);
-          canvasCtx.stroke();
-        }
-      }
 
       // ============================================================
       // MAIN UI EVENT LISTENERS
@@ -2964,10 +2811,6 @@
         renderAllUI();
       });
 
-      window.addEventListener('resize', () => {
-        if (!isListening) drawEmptyRTA();
-        else resizeCanvas();
-      });
 
       // Re-acquire Wake Lock when returning to the app
       document.addEventListener('visibilitychange', () => {
