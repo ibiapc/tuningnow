@@ -1774,7 +1774,7 @@
       </div>
     </section>
 
-    <div class="footer-note">TuningNow · Afinador de Bateria <span class="version-badge">v2.5</span></div>
+    <div class="footer-note">TuningNow · Afinador de Bateria <span class="version-badge">v2.6</span></div>
   </main>
 
   <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
@@ -1988,6 +1988,17 @@
       let prevBandPeakDb = -95;
       let lastVibratedStrikeTime = 0;
       let hitHistory = [];
+
+      // v2.6 Precision Engine: Post-attack settle delay + Median Stability Window
+      const STRIKE_SETTLE_MS = 50;       // Ignore stick click & initial pitch bend
+      const STRIKE_WINDOW_MAX_MS = 180;  // Max collection duration after onset
+      const STRIKE_MIN_SAMPLES = 3;      // Minimum valid frames required
+      const STRIKE_TARGET_SAMPLES = 6;   // Ideal window size for median
+      const STABILITY_TOL_HZ = 3.0;      // Max spread from median to reject erratic noise
+      const STRIKE_COOLDOWN_MS = 320;    // Prevent double-trigger on same ring
+      let strikePending = false;
+      let strikeOnsetTime = 0;
+      let strikeSamples = [];
 
       // Kit Modal Elements
       const kitModal = document.getElementById('kitModal');
@@ -2648,6 +2659,8 @@
           state.activeDrumId = sanitizedDrums[0] ? sanitizedDrums[0].id : null;
         }
 
+        strikePending = false;
+        strikeSamples = [];
         lastCapturedHz = null;
         saveState();
         closeKitModal();
@@ -2764,7 +2777,7 @@
 
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 16384;
-          analyser.smoothingTimeConstant = 0.25;
+          analyser.smoothingTimeConstant = 0.0;
 
           applyFilterSettings();
 
@@ -2822,9 +2835,10 @@
         let searchMaxHz = profile.maxHz;
 
         const target = getEffectiveTargetHz(null);
-        if (target && state.mode === 'preset') {
-          searchMinHz = Math.min(searchMinHz, Math.max(25, target * 0.65));
-          searchMaxHz = Math.max(searchMaxHz, Math.min(1150, target * 1.45));
+        if (target && !state.livreAutoNote) {
+          // Focus search around Alvo Fixo to prevent octave/overtone or sympathetic drum jumps
+          searchMinHz = Math.max(25, target * 0.72);
+          searchMaxHz = Math.min(1150, target * 1.38);
         }
 
         const binWidth = sampleRate / fftSize;
@@ -2967,16 +2981,47 @@
         const isTransient = jumpDb >= TRANSIENT_JUMP_DB;
         prevBandPeakDb = Number.isFinite(rawMaxDb) ? rawMaxDb : -95;
 
-        if (hz !== null) {
-          const isNewStrike = ((now - lastCaptureTime > 380) || !holdMode) && (!hasProfile || isTransient || lastCapturedHz === null);
-          if (isNewStrike || lastCapturedHz === null) {
-            lastCapturedHz = hz;
-            lastCaptureTime = now;
-            updateReadoutUI(hz);
-            recordHitHistory(hz);
-            if (holdProgressBar) holdProgressBar.style.width = '100%';
+        // Precision strike capture: onset -> 50ms settle -> collect frames -> stable median
+        const canArmStrike = !strikePending && (now - lastCaptureTime > STRIKE_COOLDOWN_MS || !holdMode);
+        if (hz !== null && canArmStrike && (!hasProfile || isTransient || lastCapturedHz === null)) {
+          strikePending = true;
+          strikeOnsetTime = now;
+          strikeSamples = [];
+        }
+
+        if (strikePending) {
+          const sinceOnset = now - strikeOnsetTime;
+          if (sinceOnset >= STRIKE_SETTLE_MS && hz !== null) {
+            strikeSamples.push(hz);
           }
-        } else {
+
+          if (strikeSamples.length >= STRIKE_TARGET_SAMPLES || sinceOnset >= STRIKE_WINDOW_MAX_MS) {
+            if (strikeSamples.length >= STRIKE_MIN_SAMPLES) {
+              const med = percentile(strikeSamples, 0.5);
+              const inliers = strikeSamples.filter(v => Math.abs(v - med) <= STABILITY_TOL_HZ);
+              if (inliers.length >= STRIKE_MIN_SAMPLES) {
+                const finalHz = percentile(inliers, 0.5);
+                lastCapturedHz = finalHz;
+                lastCaptureTime = now;
+                updateReadoutUI(finalHz);
+                recordHitHistory(finalHz);
+                if (holdProgressBar) holdProgressBar.style.width = '100%';
+              }
+            } else if (strikeSamples.length > 0 && lastCapturedHz === null && !hasProfile) {
+              // Fast fallback only when idle and no noise profile active
+              const finalHz = percentile(strikeSamples, 0.5);
+              lastCapturedHz = finalHz;
+              lastCaptureTime = now;
+              updateReadoutUI(finalHz);
+              recordHitHistory(finalHz);
+              if (holdProgressBar) holdProgressBar.style.width = '100%';
+            }
+            strikePending = false;
+            strikeSamples = [];
+          }
+        }
+
+        if (hz === null && !strikePending) {
           if (lastCapturedHz !== null) {
             const holdDuration = holdMode ? 4500 : 450;
             const elapsedHold = now - lastCaptureTime;
