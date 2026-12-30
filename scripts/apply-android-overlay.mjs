@@ -36,8 +36,7 @@ for (const perm of permissions) {
   if (!manifest.includes(perm)) {
     manifest = manifest.replace(
       '</manifest>',
-      `    <uses-permission android:name="${perm}" />
-</manifest>`
+      `    <uses-permission android:name="${perm}" />\n</manifest>`
     );
   }
 }
@@ -46,28 +45,29 @@ for (const perm of permissions) {
 if (!manifest.includes('android:launchMode=')) {
   manifest = manifest.replace(
     'android:name=".MainActivity"',
-    'android:name=".MainActivity"
-            android:launchMode="singleTask"'
+    'android:name=".MainActivity"\n            android:launchMode="singleTask"'
   );
 }
 
 // Add Widget receiver if missing
-const receiverXml = `
-        <receiver
-            android:name=".TuningWidgetProvider"
-            android:exported="true"
-            android:label="TuningNow 2×2">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/tuning_widget_info" />
-        </receiver>
-`;
+const receiverXml = [
+  '',
+  '        <receiver',
+  '            android:name=".TuningWidgetProvider"',
+  '            android:exported="true"',
+  '            android:label="TuningNow 2×2">',
+  '            <intent-filter>',
+  '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />',
+  '            </intent-filter>',
+  '            <meta-data',
+  '                android:name="android.appwidget.provider"',
+  '                android:resource="@xml/tuning_widget_info" />',
+  '        </receiver>',
+  ''
+].join('\n');
+
 if (!manifest.includes('TuningWidgetProvider')) {
-  manifest = manifest.replace('</application>', `${receiverXml}
-    </application>`);
+  manifest = manifest.replace('</application>', `${receiverXml}    </application>`);
 }
 
 fs.writeFileSync(manifestPath, manifest, 'utf-8');
@@ -78,15 +78,13 @@ let appGradle = fs.readFileSync(appGradlePath, 'utf-8');
 if (!appGradle.includes('kotlin-android')) {
   appGradle = appGradle.replace(
     "apply plugin: 'com.android.application'",
-    "apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'"
+    "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'"
   );
 }
 if (!appGradle.includes('kotlin-stdlib')) {
   appGradle = appGradle.replace(
     'dependencies {',
-    'dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"'
+    'dependencies {\n    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"'
   );
 }
 fs.writeFileSync(appGradlePath, appGradle, 'utf-8');
@@ -97,8 +95,7 @@ let rootGradle = fs.readFileSync(rootGradlePath, 'utf-8');
 if (!rootGradle.includes('kotlin-gradle-plugin')) {
   rootGradle = rootGradle.replace(
     'dependencies {',
-    'dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24"'
+    'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24"'
   );
 }
 fs.writeFileSync(rootGradlePath, rootGradle, 'utf-8');
