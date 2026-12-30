@@ -1,0 +1,10 @@
+{
+  "appId": "com.ibiapc.tuningnow",
+  "appName": "TuningNow",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#09090b",
+    "allowMixedContent": false
+  },
+  "plugins": {}
+}

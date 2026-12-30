@@ -1,0 +1,16 @@
+{
+  "name": "tuningnow-android",
+  "version": "2.7.0",
+  "private": true,
+  "description": "TuningNow - Afinador acústico offline para bateria (APK Android com áudio nativo UNPROCESSED e Widget 2x2)",
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
