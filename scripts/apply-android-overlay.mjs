@@ -19,6 +19,13 @@ function copyDirRecursive(src, dst) {
   }
 }
 
+// 0. Remove default Capacitor MainActivity.java so it doesn't collide with our MainActivity.kt
+const defaultJavaMain = path.join(androidMain, 'java', 'com', 'ibiapc', 'tuningnow', 'MainActivity.java');
+if (fs.existsSync(defaultJavaMain)) {
+  fs.unlinkSync(defaultJavaMain);
+  console.log('Removed default MainActivity.java');
+}
+
 // 1. Copy Kotlin sources and XML resources
 copyDirRecursive(path.join(overlay, 'java'), path.join(androidMain, 'java'));
 copyDirRecursive(path.join(overlay, 'res'), path.join(androidMain, 'res'));
