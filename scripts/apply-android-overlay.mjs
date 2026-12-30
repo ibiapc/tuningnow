@@ -81,6 +81,12 @@ if (!appGradle.includes('kotlin-android')) {
     "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'"
   );
 }
+if (!appGradle.includes('kotlinOptions')) {
+  appGradle = appGradle.replace(
+    'android {',
+    "android {\n    kotlinOptions {\n        jvmTarget = '17'\n    }"
+  );
+}
 if (!appGradle.includes('kotlin-stdlib')) {
   appGradle = appGradle.replace(
     'dependencies {',
